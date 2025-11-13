@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Resource Finder</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif;}
+body{background:linear-gradient(135deg,#e3f2fd,#bbdefb);min-height:100vh;color:#333;}
+.hidden{display:none;}
+.container,.dashboard{background:#fff;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,0.1);padding:30px;margin:50px auto;max-width:400px;transition:all .3s ease;}
+.container h2{text-align:center;margin-bottom:20px;color:#1976d2;}
+input,button{width:100%;padding:12px;margin-top:10px;border-radius:8px;border:1px solid #ccc;font-size:15px;}
+button{background:#1976d2;color:#fff;border:none;cursor:pointer;transition:.3s;}
+button:hover{background:#0d47a1;}
+a{color:#1976d2;text-decoration:none;}
+a:hover{text-decoration:underline;}
+.role-buttons{display:flex;justify-content:space-around;margin-top:20px;}
+.role-buttons button{width:30%;font-weight:bold;}
+#fade{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:.3s;}
+#fade.show{opacity:.4;pointer-events:auto;}
+
+.dashboard{max-width:900px;padding:40px;}
+.dashboard h2{color:#0d47a1;margin-bottom:20px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.logout{background:#e53935;}
+.logout:hover{background:#b71c1c;}
+.section{margin-bottom:25px;padding:20px;background:#f7faff;border-radius:10px;}
+.section h3{margin-bottom:10px;color:#1976d2;}
+.section ul{list-style:square;margin-left:20px;}
+.section button{margin-top:8px;}
+.file-info{margin-top:8px;color:#333;font-size:14px;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;}
+.card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 4px 15px rgba(0,0,0,0.1);transition:.3s;}
+.card:hover{transform:translateY(-4px);}
+.card h4{margin-bottom:8px;color:#1976d2;}
+.toast{position:fixed;right:20px;bottom:20px;background:#1976d2;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 8px 20px rgba(25,118,210,.3);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="container">
+  <h2>College Resource Finder</h2>
+  <input type="email" id="loginEmail" placeholder="Email">
+  <input type="password" id="loginPassword" placeholder="Password">
+  <button id="loginBtn">Login</button>
+  <p style="text-align:center;margin-top:10px;">or</p>
+  <button id="showSignup">Create Account</button>
+  <p style="text-align:center;margin-top:10px;">Continue as <a href="#" id="guestLink">Guest</a></p>
+</div>
+
+<!-- SIGNUP -->
+<div id="signupPage" class="container hidden">
+  <h2>Create Account</h2>
+  <input type="text" id="signupName" placeholder="Full Name">
+  <input type="email" id="signupEmail" placeholder="Email">
+  <input type="text" id="signupMobile" placeholder="Mobile (optional)">
+  <input type="password" id="signupPassword" placeholder="Password">
+  <button id="createBtn">Sign Up</button>
+  <button id="backToLogin">Back</button>
+</div>
+
+<!-- ROLE CHOICE -->
+<div id="rolePage" class="container hidden">
+  <h2>Select Your Role</h2>
+  <div class="role-buttons">
+    <button id="openStudent">Student</button>
+    <button id="openTeacher">Teacher</button>
+    <button id="openAdmin">Admin</button>
+  </div>
+</div>
+
+<!-- STUDENT -->
+<div id="studentPage" class="dashboard hidden">
+  <div class="topbar">
+    <h2>🎓 Student Dashboard</h2>
+    <button class="logout" id="logoutBtnS">Logout</button>
+  </div>
+  <p>Welcome, <b><span id="studentName"></span></b></p>
+  
+  <div class="section">
+    <h3>Upload Assignments</h3>
+    <input type="file" id="stuFile">
+    <div class="file-info" id="stuFileInfo"></div>
+    <button onclick="submitUpload('stu')">Upload File</button>
+  </div>
+
+  <div class="section">
+    <h3>Available Resources</h3>
+    <div class="cards">
+      <div class="card"><h4>Math Notes</h4><p>Calculus and Linear Algebra PDFs.</p><button onclick="downloadSample('math_notes.pdf')">Download</button></div>
+      <div class="card"><h4>Programming Lab</h4><p>Java, Python, and C++ guides.</p><button onclick="downloadSample('programming_guide.pdf')">Download</button></div>
+      <div class="card"><h4>Project Ideas</h4><p>AI, IoT, and Web Dev sample ideas.</p><button onclick="downloadSample('project_ideas.txt')">Download</button></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Announcements</h3>
+    <ul>
+      <li>📅 Semester exams begin 20th Nov.</li>
+      <li>🧾 Submit assignments before 18th Nov.</li>
+      <li>🎉 Tech Fest registrations open!</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3>Connect with Teachers</h3>
+    <input type="text" placeholder="Type your message...">
+    <button>Send Message</button>
+  </div>
+
+  <button onclick="goHome()">⬅ Back to Role Selection</button>
+</div>
+
+<!-- TEACHER -->
+<div id="teacherPage" class="dashboard hidden">
+  <div class="topbar">
+    <h2>👩‍🏫 Teacher Dashboard</h2>
+    <button class="logout" id="logoutBtnT">Logout</button>
+  </div>
+  <p>Welcome, <b><span id="teacherName"></span></b></p>
+
+  <div class="section">
+    <h3>Upload Study Materials</h3>
+    <input type="file" id="teachFile">
+    <div class="file-info" id="teachFileInfo"></div>
+    <button onclick="submitUpload('teach')">Upload Material</button>
+  </div>
+
+  <div class="section">
+    <h3>Student Submissions</h3>
+    <ul>
+      <li>Rahul Kumar – AI Assignment.pdf <button>View</button></li>
+      <li>Priya Singh – Web Project.zip <button>View</button></li>
+      <li>Aman Raj – Database Report.docx <button>View</button></li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3>Post Announcements</h3>
+    <textarea placeholder="Write announcement..." style="width:100%;height:80px;border-radius:8px;border:1px solid #ccc;padding:8px;"></textarea>
+    <button>Post</button>
+  </div>
+
+  <div class="section">
+    <h3>Analytics</h3>
+    <div class="cards">
+      <div class="card"><h4>Submissions</h4><p>72% students submitted assignments.</p></div>
+      <div class="card"><h4>Attendance</h4><p>Average attendance: 88%</p></div>
+      <div class="card"><h4>Feedback</h4><p>Positive responses: 91%</p></div>
+    </div>
+  </div>
+
+  <button onclick="goHome()">⬅ Back to Role Selection</button>
+</div>
+
+<!-- ADMIN -->
+<div id="adminPage" class="dashboard hidden">
+  <div class="topbar">
+    <h2>🛠️ Admin Dashboard</h2>
+    <button class="logout" id="logoutBtnA">Logout</button>
+  </div>
+  <p>Welcome, <b><span id="adminName"></span></b></p>
+
+  <div class="section">
+    <h3>System Overview</h3>
+    <ul>
+      <li>👩‍🎓 1250 Students Registered</li>
+      <li>👨‍🏫 60 Teachers Active</li>
+      <li>📚 310 Files Uploaded</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3>Manage Users</h3>
+    <div class="cards">
+      <div class="card"><h4>Add User</h4><button>Add</button></div>
+      <div class="card"><h4>Remove User</h4><button>Remove</button></div>
+      <div class="card"><h4>View Reports</h4><button>Open</button></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Generate Reports</h3>
+    <button onclick="downloadSample('system_report.txt')">Download Latest Report</button>
+  </div>
+
+  <div class="section">
+    <h3>Announcements Panel</h3>
+    <textarea placeholder="Enter new announcement..." style="width:100%;height:80px;border-radius:8px;border:1px solid #ccc;padding:8px;"></textarea>
+    <button>Publish</button>
+  </div>
+
+  <button onclick="goHome()">⬅ Back to Role Selection</button>
+</div>
+
+<div id="fade"></div>
+
+<script>
+function el(id){return document.getElementById(id);}
+function showPage(id){document.querySelectorAll('.container,.dashboard').forEach(p=>p.classList.add('hidden'));el(id).classList.remove('hidden');}
+if(!localStorage.getItem('crf_user'))localStorage.setItem('crf_user',JSON.stringify({name:'Demo User',email:'demo@example.com',pass:'1234'}));
+
+document.addEventListener('DOMContentLoaded',()=>{
+  el('showSignup').onclick=()=>showPage('signupPage');
+  el('backToLogin').onclick=()=>showPage('loginPage');
+  el('guestLink').onclick=e=>{e.preventDefault();localStorage.setItem('crf_name','Guest');showPage('rolePage');};
+  el('createBtn').onclick=()=>{const name=el('signupName').value,email=el('signupEmail').value,pass=el('signupPassword').value;if(!name||!email||!pass){alert('Fill all fields');return;}localStorage.setItem('crf_user',JSON.stringify({name,email,pass}));alert('Account created!');showPage('loginPage');};
+  el('loginBtn').onclick=()=>{const email=el('loginEmail').value,pass=el('loginPassword').value;const u=JSON.parse(localStorage.getItem('crf_user'));if(email===u.email&&pass===u.pass){localStorage.setItem('crf_name',u.name);showPage('rolePage');}else alert('Invalid credentials!');};
+  el('openStudent').onclick=()=>roleRedirect('student');
+  el('openTeacher').onclick=()=>roleRedirect('teacher');
+  el('openAdmin').onclick=()=>roleRedirect('admin');
+  el('stuFile').addEventListener('change',e=>previewUpload(e,'stu'));
+  el('teachFile').addEventListener('change',e=>previewUpload(e,'teach'));
+  el('logoutBtnS').onclick=logout;el('logoutBtnT').onclick=logout;el('logoutBtnA').onclick=logout;
+});
+function roleRedirect(r){const n=localStorage.getItem('crf_name')||'Guest';el(r+'Name').textContent=n;el('fade').classList.add('show');setTimeout(()=>{el('fade').classList.remove('show');showPage(r+'Page');showToast(r.charAt(0).toUpperCase()+r.slice(1)+' Dashboard Loaded');},300);}
+function previewUpload(e,p){const f=e.target.files[0];if(!f)return;el(p+'FileInfo').textContent=f.name+' ('+(f.size/1024).toFixed(2)+' KB)';}
+function submitUpload(p){const i=el(p+'File');if(!i.files.length)return alert('No file selected');showToast('Uploaded '+i.files[0].name);i.value='';el(p+'FileInfo').textContent='';}
+function downloadSample(f){const b=new Blob(['Sample file: '+f+'\nGenerated: '+new Date().toLocaleString()],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=f;a.click();URL.revokeObjectURL(u);}
+function goHome(){showPage('rolePage');}
+function logout(){localStorage.removeItem('crf_name');showToast('Logged out');showPage('loginPage');}
+function showToast(t){const o=document.createElement('div');o.className='toast';o.textContent=t;document.body.appendChild(o);setTimeout(()=>{o.style.opacity='0';setTimeout(()=>o.remove(),500);},1500);}
+</script>
+</body>
+</html>
